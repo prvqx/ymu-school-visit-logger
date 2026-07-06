@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YMU School Visit Logger</title>
+
+  <!-- Type: serif for the ledger headings, sans for body copy, mono for the data/JSON panel -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <header class="masthead">
+    <div class="masthead__mark">YMU</div>
+    <div class="masthead__title">
+      <h1>School Visit Logger</h1>
+      <p>Field register for school outreach visits</p>
+    </div>
+    <div class="masthead__status" id="connectionStatus" aria-live="polite">
+      <span class="dot" id="connectionDot"></span>
+      <span id="connectionText">Connecting…</span>
+    </div>
+  </header>
+
+  <main class="layout">
+
+    <!-- ============ SIDEBAR: entry form ============ -->
+    <aside class="sidebar" aria-labelledby="formHeading">
+      <h2 id="formHeading" class="sidebar__heading">
+        <span class="sidebar__heading-index">01</span> New entry
+      </h2>
+
+      <form id="visitForm" class="visit-form" novalidate>
+        <div class="field">
+          <label for="school">School</label>
+          <input type="text" id="school" name="school" placeholder="e.g. Riverbend Secondary" required />
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="date">Date of visit</label>
+            <input type="date" id="date" name="date" required />
+          </div>
+
+          <div class="field">
+            <label for="visit_type">Visit type</label>
+            <select id="visit_type" name="visit_type" required>
+              <option value="" disabled selected>Choose one</option>
+              <option value="Introductory">Introductory</option>
+              <option value="Workshop">Workshop</option>
+              <option value="Assessment">Assessment</option>
+              <option value="Follow-up">Follow-up</option>
+              <option value="Careers Talk">Careers talk</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="notes">Notes</label>
+          <textarea id="notes" name="notes" rows="3" placeholder="What happened during the visit?"></textarea>
+        </div>
+
+        <div class="field">
+          <label for="next_action">Next action</label>
+          <input type="text" id="next_action" name="next_action" placeholder="e.g. Send workshop proposal" />
+        </div>
+
+        <label class="toggle" for="needs_follow_up">
+          <input type="checkbox" id="needs_follow_up" name="needs_follow_up" />
+          <span class="toggle__box" aria-hidden="true"></span>
+          <span class="toggle__label">Flag for follow-up</span>
+        </label>
+
+        <button type="submit" class="btn btn--primary" id="submitBtn">
+          Log visit
+        </button>
+
+        <p class="form-message" id="formMessage" role="status" aria-live="polite"></p>
+      </form>
+    </aside>
+
+    <!-- ============ MAIN: register + JSON panel ============ -->
+    <section class="content">
+
+      <div class="content__toolbar">
+        <h2 class="content__heading">
+          <span class="sidebar__heading-index">02</span> Visit register
+        </h2>
+
+        <div class="filters" role="group" aria-label="Filter visits">
+          <button type="button" class="chip is-active" id="filterAll" data-filter="all">
+            All entries
+          </button>
+          <button type="button" class="chip" id="filterFollowUp" data-filter="follow-up">
+            Needs follow-up
+          </button>
+          <span class="filters__count" id="resultCount">0 entries</span>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="register" id="visitsTable">
+          <thead>
+            <tr>
+              <th scope="col">School</th>
+              <th scope="col">Date</th>
+              <th scope="col">Type</th>
+              <th scope="col">Notes</th>
+              <th scope="col">Next action</th>
+              <th scope="col">Status</th>
+            </tr>
+          </thead>
+          <tbody id="visitsTableBody">
+            <tr class="empty-row">
+              <td colspan="6">Loading visits…</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="json-panel">
+        <div class="json-panel__header">
+          <h2 class="content__heading">
+            <span class="sidebar__heading-index">03</span> Live JSON preview
+          </h2>
+          <span class="json-panel__hint" id="jsonHint">Reflects the current filter</span>
+        </div>
+        <pre class="json-panel__body" id="jsonPreview" aria-label="Filtered visits as JSON">[]</pre>
+      </div>
+
+    </section>
+  </main>
+
+  <footer class="foot-note">
+    Data is stored in Supabase Postgres and read directly from the browser via <code>supabase-js</code>.
+  </footer>
+
+  <!-- Application logic (ES module). Loads config.js internally. -->
+  <script type="module" src="script.js"></script>
+</body>
+</html>

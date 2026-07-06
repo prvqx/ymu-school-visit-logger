@@ -1,0 +1,10 @@
+# Generated at build time (see build.js) — contains project-specific
+# Supabase values. Use config.example.js as the committed template.
+config.js
+
+# Local environment file
+.env
+
+# OS / editor noise
+.DS_Store
+node_modules/
